@@ -65,8 +65,8 @@ class Ens
             return false;
         }
 
-        $packedIp = @inet_pton((string)$ip);
-        if ($packedIp === false) {
+        $packedIp = $this->packIp((string)$ip);
+        if ($packedIp === null) {
             return false;
         }
 
@@ -91,8 +91,8 @@ class Ens
             return false;
         }
 
-        $packedSubnet = @inet_pton(trim($parts[0]));
-        if ($packedSubnet === false || strlen($packedSubnet) !== strlen($packedIp)) {
+        $packedSubnet = $this->packIp(trim($parts[0]));
+        if ($packedSubnet === null || strlen($packedSubnet) !== strlen($packedIp)) {
             return false;
         }
 
@@ -120,6 +120,23 @@ class Ens
         $mask = chr((0xFF << (8 - $remainderBits)) & 0xFF);
 
         return ($packedIp[$wholeBytes] & $mask) === ($packedSubnet[$wholeBytes] & $mask);
+    }
+
+    /**
+     * Convert a valid IPv4/IPv6 address to its packed binary form.
+     *
+     * @param string $ip
+     * @return string|null
+     */
+    private function packIp(string $ip): ?string
+    {
+        if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
+            return null;
+        }
+
+        $packedIp = inet_pton($ip);
+
+        return $packedIp === false ? null : $packedIp;
     }
 
     /**
